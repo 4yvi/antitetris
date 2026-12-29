@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { N } from '../js/shared.js';
 import {
   LINES_PER_LEVEL,
-  awkwardShare,
   blastAt,
   createGame,
+  dealOdds,
   levelOf,
   linesPerBlast,
   makePiece,
@@ -107,30 +107,59 @@ test('a damaged saved game is thrown away', () => {
   for (const junk of [null, 5, 'text', [], {}]) assert.equal(restoreGame(junk), null);
 });
 
-test('all seven shapes are dealt at any level: equally often at first, T, S and Z more often later', () => {
-  const awkward = [1, 2, 3, 8, 13, 60].map((level) => {
-    const game = createGame(11);
+/** The shape dealt after a move that leaves the board as `grid`. */
+function dealtOn(grid, level, seed) {
+  const game = createGame(seed);
+  game.grid = copy(grid);
+  game.lines = (level - 1) * LINES_PER_LEVEL;
+  placePiece(game, 0, []);
+  return game.tray[0];
+}
+
+test('all seven shapes are dealt at any level, hard ones more often later, up to a limit', () => {
+  const empty = createGame(1).grid;
+  const shares = [1, 5, 10, 60].map((level) => {
     const dealt = Array(7).fill(0);
-    for (let i = 0; i < 1400; i++) {
-      game.grid = createGame(1).grid;
-      game.lines = (level - 1) * LINES_PER_LEVEL;
-      placePiece(game, 0, placements(game.grid, game.tray[0])[0]);
-      assert.equal(game.tray[0].cells.length, 4);
-      dealt[game.tray[0].k]++;
-    }
-    assert.ok(Math.min(...dealt) > 0, dealt.join());
-    if (level <= 2) assert.ok(Math.min(...dealt) > 150 && Math.max(...dealt) < 250, dealt.join());
-    const share = (dealt[2] + dealt[3] + dealt[4]) / 1400;
-    assert.ok(Math.abs(share - awkwardShare(level)) < 0.04, `level ${level}: ${share}`);
-    return awkwardShare(level);
+    for (let seed = 0; seed < 1500; seed++) dealt[dealtOn(empty, level, seed * 7919).k]++;
+    assert.ok(Math.min(...dealt) > 0, `level ${level}: ${dealt}`);
+    return (dealt[2] + dealt[3] + dealt[4]) / 1500;
   });
-  assert.equal(awkward[0], awkward[1]);
-  assert.ok(awkward[1] < awkward[2] && awkward[2] < awkward[3] && awkward[3] < awkward[4]);
-  assert.equal(awkward[4], awkward[5]);
+  assert.ok(shares[0] < shares[1] && shares[1] < shares[2] && shares[2] < shares[3], shares.join());
+  assert.deepEqual(dealOdds(60), dealOdds(600));
+  const { easy, hard } = dealOdds(600);
+  assert.ok(easy >= 0.1 && hard <= 0.6 && 1 - easy - hard >= 0.25);
+});
+
+/** How often a standing I is dealt on this board. */
+function standingShare(grid, level) {
+  let standing = 0;
+  for (let seed = 0; seed < 1500; seed++) {
+    const { k, h } = dealtOn(grid, level, seed * 7919);
+    standing += k === 0 && h === 4;
+  }
+  return standing / 1500;
+}
+
+test('an easy shape closes a line if any shape can', () => {
+  // Only a standing I closes the last column.
+  const grid = createGame(1).grid.map((row, r) =>
+    row.map((_, c) => (c === N - 1 && r > 3 ? { k: 1, p: 1 } : null)),
+  );
+  assert.ok(standingShare(grid, 1) > dealOdds(1).easy);
+  assert.ok(standingShare(createGame(1).grid, 1) < dealOdds(1).easy);
+});
+
+test('a hard shape is one with the fewest places on the board', () => {
+  // Nothing fits into the chequered rows; in the four free ones a standing I has the fewest places.
+  const grid = createGame(1).grid.map((row, r) =>
+    row.map((_, c) => (r < 6 && (r + c) % 2 ? { k: 1, p: 1 } : null)),
+  );
+  assert.ok(standingShare(grid, 60) > dealOdds(60).hard / 3);
+  assert.ok(standingShare(grid, 1) < dealOdds(60).hard / 3);
 });
 
 test('a blast takes more lines with the level, but never more than promised before the move', () => {
-  assert.deepEqual([1, 2, 3, 12, 22, 60].map(linesPerBlast), [10, 10, 11, 20, 30, 30]);
+  assert.deepEqual([1, 2, 3, 4, 5, 31, 60].map(linesPerBlast), [10, 10, 11, 11, 12, 25, 25]);
   // This move clears two lines and takes the game from level 2 to level 3.
   const cross = (charge) => {
     const game = almostFull();
@@ -145,13 +174,15 @@ test('a blast takes more lines with the level, but never more than promised befo
   assert.deepEqual(cross(7), [1, 9]);
 });
 
-test('a game saved by version 1.1 one line before a blast goes on at any level', () => {
+test('a game saved by an older version keeps the lines collected towards a blast', () => {
   for (const lines of [9, 39, 400]) {
-    const saved = { ...copy(createGame(5)), lines, charge: 9 };
+    const saved = { ...copy(createGame(5)), lines, charge: 9 }; // the most version 1.1 could save
     assert.deepEqual(restoreGame(saved), saved);
   }
-  const game = { ...copy(createGame(5)), lines: 15, charge: 10 };
-  assert.equal(restoreGame(game), null);
+  // Version 1.2 asked for up to 30 lines: now a single one is left to go.
+  const saved = { ...copy(createGame(5)), lines: 21 * LINES_PER_LEVEL, charge: 29 };
+  assert.deepEqual(restoreGame(saved), { ...saved, charge: linesPerBlast(22) - 1 });
+  assert.equal(restoreGame({ ...saved, charge: 30 }), null);
 });
 
 test('a game saved with a shape of five cells goes on with another one instead', () => {

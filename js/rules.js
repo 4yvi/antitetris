@@ -6,12 +6,21 @@ export const COLOURS = 7;
 export const MAX_BLASTS = 5;
 export const LINES_PER_LEVEL = 8;
 
-// The first levels are even; after them every level is a little harder, up to a limit.
-const EVEN_LEVELS = 2;
-const AWKWARD_STEP = 0.05;
-const MAX_AWKWARD = 0.95;
+// How likely the next shape is an easy or a hard one: on level 1, the change with every level, the limit.
+// The rest are ordinary.
+const EASY_CHANCE = 0.2;
+const EASY_STEP = 0.01;
+const MIN_EASY = 0.1;
+const HARD_CHANCE = 0.1;
+const HARD_STEP = 0.04;
+const MAX_HARD = 0.6;
+const HARDEST = 2; // a hard shape is one of so many with the fewest places
+const NEARLY_EMPTY = 20; // with fewer cells painted, places say little: T, S and Z are the hard ones
+
 const LINES_PER_BLAST = 10;
-const MAX_LINES_PER_BLAST = 30;
+const LEVELS_PER_EXTRA_LINE = 2;
+const MAX_LINES_PER_BLAST = 25;
+const MAX_SAVED_CHARGE = 29; // version 1.2 asked for up to 30 lines
 
 // [colour, rows of the shape]
 const EASY = [
@@ -86,19 +95,60 @@ export const newSeed = () => Math.floor(Math.random() * 4294967296);
 
 export const levelOf = (game) => 1 + Math.floor(game.lines / LINES_PER_LEVEL);
 
-const levelsAboveEven = (level) => Math.max(0, level - EVEN_LEVELS);
-
-/** How many of the dealt shapes are T, S or Z, from 0 to 1. On the even levels all seven are equally likely. */
-export const awkwardShare = (level) =>
-  Math.min(MAX_AWKWARD, AWKWARD.length / SHAPES.length + AWKWARD_STEP * levelsAboveEven(level));
+/** The chances of an easy and of a hard shape, from 0 to 1. */
+export const dealOdds = (level) => ({
+  easy: Math.max(MIN_EASY, EASY_CHANCE - EASY_STEP * (level - 1)),
+  hard: Math.min(MAX_HARD, HARD_CHANCE + HARD_STEP * (level - 1)),
+});
 
 /** How many lines earn a blast. Grows by no more than one a level, so the bar of the next blast never goes back. */
 export const linesPerBlast = (level) =>
-  Math.min(MAX_LINES_PER_BLAST, LINES_PER_BLAST + levelsAboveEven(level));
+  Math.min(MAX_LINES_PER_BLAST, LINES_PER_BLAST + Math.floor((level - 1) / LEVELS_PER_EXTRA_LINE));
 
+const isAwkward = ({ piece }) => AWKWARD.some(([k]) => k === piece.k);
+
+const closesLine = (grid, cells) =>
+  cells.some((i) => {
+    const row = Math.floor(i / N);
+    const column = i % N;
+    return (
+      grid[row].every((cell, c) => cell || cells.includes(row * N + c)) ||
+      grid.every((line, r) => line[column] || cells.includes(r * N + column))
+    );
+  });
+
+/** Every shape that fits, in every rotation, with the number of its places. */
+const fittingPieces = (grid) =>
+  [...KNOWN.values()]
+    .map((piece) => {
+      const places = placements(grid, piece);
+      return { piece, places: places.length, closes: places.some((cells) => closesLine(grid, cells)) };
+    })
+    .filter(({ places }) => places);
+
+/** The shapes that close a line right now; if there are none, those of I, O, J and L that fit. */
+function easyPieces(grid) {
+  const fitting = fittingPieces(grid);
+  const closing = fitting.filter(({ closes }) => closes);
+  return closing.length ? closing : fitting.filter((option) => !isAwkward(option));
+}
+
+/** The shapes that fit but close nothing and have the fewest places. */
+function hardPieces(grid) {
+  const useless = fittingPieces(grid).filter(({ closes }) => !closes);
+  if (grid.flat().filter(Boolean).length < NEARLY_EMPTY) return useless.filter(isAwkward);
+  return useless.sort((a, b) => a.places - b.places).slice(0, HARDEST);
+}
+
+/** Draws how hard the next shape is, then the shape. */
 function deal(game) {
-  const shapes = random(game) < awkwardShare(levelOf(game)) ? AWKWARD : EASY;
-  const [k, rows] = shapes[Math.floor(random(game) * shapes.length)];
+  const { easy, hard } = dealOdds(levelOf(game));
+  const draw = random(game);
+  let options = [];
+  if (draw < easy) options = easyPieces(game.grid);
+  else if (draw < easy + hard) options = hardPieces(game.grid);
+  if (options.length) return options[Math.floor(random(game) * options.length)].piece;
+  const [k, rows] = SHAPES[Math.floor(random(game) * SHAPES.length)];
   let piece = makePiece(k, parseCells(rows));
   for (let turns = Math.floor(random(game) * 4); turns > 0; turns--) piece = turn(piece);
   return piece;
@@ -211,7 +261,7 @@ export function restoreGame(saved) {
   if (!saved || typeof saved !== 'object') return null;
   const { grid, tray, score, lines, combo, bombs, charge, seed, nextId } = saved;
   if (![score, lines, combo].every((value) => isCount(value))) return null;
-  if (!isCount(bombs, MAX_BLASTS) || !isCount(charge, linesPerBlast(levelOf(saved)) - 1)) return null;
+  if (!isCount(bombs, MAX_BLASTS) || !isCount(charge, MAX_SAVED_CHARGE)) return null;
   if (!isCount(seed, 0xffffffff) || !isCount(nextId) || nextId < 1) return null;
   if (!Array.isArray(grid) || grid.length !== N) return null;
   if (!grid.every((row) => Array.isArray(row) && row.length === N)) return null;
@@ -227,7 +277,7 @@ export function restoreGame(saved) {
     lines,
     combo,
     bombs,
-    charge,
+    charge: Math.min(charge, linesPerBlast(levelOf(saved)) - 1), // at least one line stays to go
     tray: pieces,
     seed,
     nextId,

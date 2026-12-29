@@ -32,12 +32,19 @@ The dealing of shapes comes from a seed kept in the game itself. So undoing a mo
 
 ## Difficulty
 
-It depends on nothing but the level, through two functions in `rules.js`:
+Every new shape first draws how hard it is, from the seed of the game (`deal` in `rules.js`):
 
-- `awkwardShare`: how many of the dealt shapes are T, S or Z. All seven shapes are equally likely on levels 1 and 2 (43%); then it grows by 5 points a level up to 95% on level 13.
-- `linesPerBlast`: 10 lines on levels 1 and 2, then one more a level up to 30 on level 22. A move counts by the level it began on, so the number of lines shown is always enough. Lines already collected stay.
+- **easy**: a shape that closes a line on the board as it is; if there is none, one of I, O, J and L that fits;
+- **ordinary**: any of the seven shapes, equally likely;
+- **hard**: a shape that closes nothing, one of the two with the fewest places on the board, so always one that fits. While fewer than 20 cells are painted it is T, S or Z.
 
-A saved game is checked against `linesPerBlast` of its level. The number must never become smaller for any level, or games saved with more lines collected would be thrown away.
+If the board has no such shape, an ordinary one is dealt.
+
+The level only moves the chances, in `dealOdds`: easy ones go from 20% on level 1 down to 10% on level 11, hard ones from 10% up to 60% on level 14. At least 30% stay ordinary. The player is not told what was drawn.
+
+`linesPerBlast` is 10 lines on level 1 and one more every second level, up to 25 on level 31. A move counts by the level it began on, so the number of lines shown is always enough. Lines already collected stay.
+
+A saved game may hold more lines than its level asks for now: version 1.2 asked for up to 30. Then one line is left to go. If the numbers change again, `MAX_SAVED_CHARGE` must still allow everything saved before.
 
 ## The backdrop
 

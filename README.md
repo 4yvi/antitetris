@@ -18,7 +18,7 @@ A puzzle for the browser where nothing falls: you choose one of two shapes and p
 - **Paint** either of the two shapes: swipe across the cells, tap them one by one, or drag the shape up from below. A swipe need not be exact: the game shows the shape it sees and places it when you let go. Shapes do not rotate.
 - **Clear lines**: a full row or column goes away. Several at once, or move after move, bring more points.
 - **Blast** a 3×3 square when you are stuck: slide the frame into place and let go; let go outside the board to change your mind. You start with one and earn another for every 10 lines at first, for more lines later.
-- **Levels**: every 8 lines. From the third one on, each brings more of the awkward shapes S, Z and T and makes blasts rarer, up to a limit.
+- **Levels**: every 8 lines. How hard the next shape is comes down to chance, but the higher the level, the more often it is one that hardly fits the board. Blasts slowly get rarer too, up to a limit.
 - **Undo** takes back a move.
 
 ## Features

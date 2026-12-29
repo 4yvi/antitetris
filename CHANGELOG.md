@@ -4,6 +4,13 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-29
+
+### Changed
+
+- How hard the next shape is comes down to chance on every level: an easy one that suits the board, an ordinary one, or a hard one with few places left for it. A higher level makes hard ones more likely, but S, Z and T no longer come in endless rows.
+- A blast takes one more line every second level, up to 25, instead of one more every level, up to 30. An unfinished game goes on and keeps the lines collected.
+
 ## [1.2.0] - 2026-12-29
 
 ### Changed

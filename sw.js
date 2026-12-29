@@ -1,7 +1,7 @@
 /* Offline copy of the game. All files of one version live in one cache and are always served together,
    so an old page never meets a new script. Run `node scripts/stamp.mjs` after changing any of them. */
 
-const VERSION = 'd698ed7b5c56';
+const VERSION = '97adb555ea5a';
 const PREFIX = 'antitetris-';
 const CACHE = PREFIX + VERSION;
 
@@ -35,7 +35,7 @@ const SHELL = {
   'js/match.js': 'sha256-P/Xpiy9pAwj+Eyln9zNvWgXjlEHLhPVVWfcPK97h3hk=',
   'js/offline.js': 'sha256-iKY69K1fD5boyH7EBrQSG+ZGSkhgea5zgjK67cTnDWc=',
   'js/play.js': 'sha256-P8JTFMbJF1W0HWotpRTGyC9aS4P92/zYtl+9qZJfbw4=',
-  'js/rules.js': 'sha256-10gv2rqZ+4rb/jDznxg7w8A1aPgc8fdck3jSoJHhjyY=',
+  'js/rules.js': 'sha256-2ARqv5ynleLFjtf7tgrI3kXDEdi7YkTGtUzDvrQdhy8=',
   'js/shared.js': 'sha256-9wFcttXUIlItdSEUL2gbkwCMDwU8bf+POzY4jBe1gt0=',
   'js/sound.js': 'sha256-zghTkl+GmnkfuAooRTz2C602dxXc1aHuiauNH/dq904=',
   'js/storage.js': 'sha256-Bd7wR4sztTOtc8ECgPd1XwegzwrTCaf4pugVHgHoi2o=',
