@@ -65,7 +65,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md), [docs/architecture.md](docs/architecture
 
 ## Author
 
-<img src="docs/author.gif" width="96" align="left" alt="">
+<img src="docs/author.gif" width="113" align="left" alt="">
 
 Antitetris is made by **Alexey Trofimov**.
 

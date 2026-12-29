@@ -65,7 +65,7 @@ node scripts/stamp.mjs         # после правки любого файла
 
 ## Автор
 
-<img src="docs/author.gif" width="96" align="left" alt="">
+<img src="docs/author.gif" width="113" align="left" alt="">
 
 Антитетрис делает **Alexey Trofimov**.
 
