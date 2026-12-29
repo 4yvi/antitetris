@@ -2,8 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { N } from '../js/shared.js';
 import {
+  LINES_PER_LEVEL,
+  awkwardShare,
   blastAt,
   createGame,
+  levelOf,
+  linesPerBlast,
   makePiece,
   parseCells,
   placePiece,
@@ -103,17 +107,51 @@ test('a damaged saved game is thrown away', () => {
   for (const junk of [null, 5, 'text', [], {}]) assert.equal(restoreGame(junk), null);
 });
 
-test('only the seven shapes of four cells are dealt, about equally often, at any level', () => {
-  const game = createGame(11);
-  game.lines = 200;
-  const dealt = Array(7).fill(0);
-  for (let i = 0; i < 1400; i++) {
-    game.grid = createGame(1).grid;
-    placePiece(game, 0, placements(game.grid, game.tray[0])[0]);
-    assert.equal(game.tray[0].cells.length, 4);
-    dealt[game.tray[0].k]++;
+test('all seven shapes are dealt at any level: equally often at first, T, S and Z more often later', () => {
+  const awkward = [1, 2, 3, 8, 13, 60].map((level) => {
+    const game = createGame(11);
+    const dealt = Array(7).fill(0);
+    for (let i = 0; i < 1400; i++) {
+      game.grid = createGame(1).grid;
+      game.lines = (level - 1) * LINES_PER_LEVEL;
+      placePiece(game, 0, placements(game.grid, game.tray[0])[0]);
+      assert.equal(game.tray[0].cells.length, 4);
+      dealt[game.tray[0].k]++;
+    }
+    assert.ok(Math.min(...dealt) > 0, dealt.join());
+    if (level <= 2) assert.ok(Math.min(...dealt) > 150 && Math.max(...dealt) < 250, dealt.join());
+    const share = (dealt[2] + dealt[3] + dealt[4]) / 1400;
+    assert.ok(Math.abs(share - awkwardShare(level)) < 0.04, `level ${level}: ${share}`);
+    return awkwardShare(level);
+  });
+  assert.equal(awkward[0], awkward[1]);
+  assert.ok(awkward[1] < awkward[2] && awkward[2] < awkward[3] && awkward[3] < awkward[4]);
+  assert.equal(awkward[4], awkward[5]);
+});
+
+test('a blast takes more lines with the level, but never more than promised before the move', () => {
+  assert.deepEqual([1, 2, 3, 12, 22, 60].map(linesPerBlast), [10, 10, 11, 20, 30, 30]);
+  // This move clears two lines and takes the game from level 2 to level 3.
+  const cross = (charge) => {
+    const game = almostFull();
+    Object.assign(game, { lines: 15, charge });
+    placePiece(game, 0, [90, 91, 92, 93]);
+    assert.equal(levelOf(game), 3);
+    assert.deepEqual(restoreGame(copy(game)), game);
+    return [game.bombs, game.charge];
+  };
+  assert.deepEqual(cross(9), [2, 1]);
+  assert.deepEqual(cross(8), [2, 0]);
+  assert.deepEqual(cross(7), [1, 9]);
+});
+
+test('a game saved by version 1.1 one line before a blast goes on at any level', () => {
+  for (const lines of [9, 39, 400]) {
+    const saved = { ...copy(createGame(5)), lines, charge: 9 };
+    assert.deepEqual(restoreGame(saved), saved);
   }
-  assert.ok(Math.min(...dealt) > 150 && Math.max(...dealt) < 250, dealt.join());
+  const game = { ...copy(createGame(5)), lines: 15, charge: 10 };
+  assert.equal(restoreGame(game), null);
 });
 
 test('a game saved with a shape of five cells goes on with another one instead', () => {

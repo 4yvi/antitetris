@@ -496,7 +496,8 @@ dialog .button {
   }
 }
 
-@media (max-height: 760px) {
+/* Too low for the rules to fit: the ? button opens them instead. */
+@media (max-height: 870px), (max-width: 860px) and (max-height: 950px) {
   #rules-box {
     display: none;
   }

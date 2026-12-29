@@ -1,6 +1,6 @@
 /* The window: tabs, counters, buttons, language, theme, and the start of everything. */
 import { setNow } from './clock.js';
-import { LINES_PER_BLAST, LINES_PER_LEVEL, levelOf } from './rules.js';
+import { LINES_PER_LEVEL, levelOf, linesPerBlast } from './rules.js';
 import { DEFAULT_THEME, THEMES, THEME_IDS, isTheme } from './themes/index.js';
 import { pickLanguage, translator } from './i18n.js';
 import { createStorage } from './storage.js';
@@ -105,16 +105,18 @@ function takeSettings() {
 function showCounters() {
   const { game, best, over, armed } = play;
   const { t, number } = words;
+  const level = levelOf(game);
   const linesDone = game.lines % LINES_PER_LEVEL;
+  const linesNeeded = linesPerBlast(level);
   $('score').textContent = number(game.score);
   $('best').textContent = number(best);
   $('combo').textContent = `×${Math.max(1, game.combo)}`;
-  for (const element of document.querySelectorAll('[data-level]')) element.textContent = levelOf(game);
+  for (const element of document.querySelectorAll('[data-level]')) element.textContent = level;
   for (const element of document.querySelectorAll('[data-blasts]')) element.textContent = game.bombs;
   $('level-bar').style.width = `${(linesDone / LINES_PER_LEVEL) * 100}%`;
   $('level-text').textContent = t('linesLeft', LINES_PER_LEVEL - linesDone);
-  $('blast-bar').style.width = `${(game.charge / LINES_PER_BLAST) * 100}%`;
-  $('blast-text').textContent = t('blastsLeft', LINES_PER_BLAST - game.charge);
+  $('blast-bar').style.width = `${(game.charge / linesNeeded) * 100}%`;
+  $('blast-text').textContent = t('blastsLeft', linesNeeded - game.charge);
   $('undo').disabled = !play.canUndo;
   $('blast').disabled = !game.bombs;
   $('blast').setAttribute('aria-pressed', armed);

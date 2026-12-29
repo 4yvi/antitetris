@@ -30,6 +30,15 @@ A static page without a build step: `index.html`, `style.css`, `backdrops.css` a
 
 The dealing of shapes comes from a seed kept in the game itself. So undoing a move and making it again brings the same next shape, and a reload cannot be used to draw another one.
 
+## Difficulty
+
+It depends on nothing but the level, through two functions in `rules.js`:
+
+- `awkwardShare`: how many of the dealt shapes are T, S or Z. All seven shapes are equally likely on levels 1 and 2 (43%); then it grows by 5 points a level up to 95% on level 13.
+- `linesPerBlast`: 10 lines on levels 1 and 2, then one more a level up to 30 on level 22. A move counts by the level it began on, so the number of lines shown is always enough. Lines already collected stay.
+
+A saved game is checked against `linesPerBlast` of its level. The number must never become smaller for any level, or games saved with more lines collected would be thrown away.
+
 ## The backdrop
 
 `#backdrop` lies under the window and holds the scene of the current theme. A scene is drawn when its theme is first chosen, as text without the DOM: one still picture and the parts that move over it, `kit.js` has the tools for both. `layer.js` puts it on the page and fades it in over the previous one, which is then removed. All random choices come from the seed of the scene, so it always looks the same.

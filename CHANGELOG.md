@@ -4,6 +4,13 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-29
+
+### Changed
+
+- The game gets harder with the level. From level 3 on, the awkward shapes S, Z and T come more often and a blast takes more lines, a little more with every level up to a limit. Levels 1 and 2 are as before, and an unfinished game goes on.
+- In a low window the ? button takes the place of the rules, which used to be cut off.
+
 ## [1.1.0] - 2026-12-29
 
 ### Added

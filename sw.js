@@ -1,15 +1,15 @@
 /* Offline copy of the game. All files of one version live in one cache and are always served together,
    so an old page never meets a new script. Run `node scripts/stamp.mjs` after changing any of them. */
 
-const VERSION = 'dbd462711ec7';
+const VERSION = 'd698ed7b5c56';
 const PREFIX = 'antitetris-';
 const CACHE = PREFIX + VERSION;
 
 // Everything the game needs, relative to this file, with the hash of each file. './' is index.html.
 // Add a file as 'path': '' and stamp.
 const SHELL = {
-  './': 'sha256-I1uiAErhVp33SFeonTo1uu/CAop2hZ9rky/9i2jS93U=',
-  'style.css': 'sha256-jie+ZTWdmG4oMuakYMIJSXuUDZopQIdi6kXZeRJ9vFA=',
+  './': 'sha256-r+BpyfHiUN5GjgLyShJBe8QkECNUIflEXX5SWBx/pq4=',
+  'style.css': 'sha256-/q26CP1NzPnWWhty5AHR1jXclW/AaP3bQh0lT9g2Q7w=',
   'backdrops.css': 'sha256-vcFxxr1G6c2ouanN4mm2jRb5mthIFDRpQdfPMC2oCdQ=',
   'manifest.webmanifest': 'sha256-FD8aMUOrqTmnjPpT2XYhutJ0Bo29tUBZDzVZtvn6G1g=',
   'icons/apple-touch-icon.png': 'sha256-ZEb6p+6LN+aofeIRWu7BPvDQBGtYk2hmoIeK7V26jVY=',
@@ -17,7 +17,7 @@ const SHELL = {
   'icons/icon-192.png': 'sha256-PnxiB5h9ypJawge4ceA0QwqPCFgMDy3dZGUHuGYqVBk=',
   'icons/icon-512.png': 'sha256-u2883Yo87zoNVtj4JVSt+Wxlq8F62bLWXglpyraCX/U=',
   'icons/maskable-512.png': 'sha256-mRZZHFwNMgK4rPO9QvMdXdIx+3c2DkFW9SJk8eTMCQA=',
-  'js/app.js': 'sha256-6uazAGhno1SwmDbnfbv2q9rkqf9IsyHkPYRg69srmfU=',
+  'js/app.js': 'sha256-bLpCFjEGe8V2P+1caLtKgVybbJBamlesQ0AUJmcky5I=',
   'js/backdrops/classic.js': 'sha256-wRJTL/tVleXvDKzjy1WrC7gHSX7N00RqIkpokBo5ZOU=',
   'js/backdrops/craft.js': 'sha256-yq74X0jT9/Rc7yqIvTTu+j+smXyHJE/gVoME14Q0LC8=',
   'js/backdrops/index.js': 'sha256-RjZY8HVDRDlg8ntI1+wGBkpwmWKUpCmJPflfhIgvIR0=',
@@ -29,13 +29,13 @@ const SHELL = {
   'js/clock.js': 'sha256-vGKvJWFF4fm6+aA+Cje5V9j+lfQWqvNZAXbgj60Lkd0=',
   'js/draw.js': 'sha256-560I4qGTCGhFNGcCugf8I1/v8vQZrnIkOOctyjkmnao=',
   'js/gallery.js': 'sha256-at0pKce0eN5IClcYI0lmytYSO3EUwX1Ujmra5wYDxaA=',
-  'js/i18n.js': 'sha256-vj3sRVbGeSNLKA1t6Mxtt281TbwlzacwYduGpf1kGzE=',
+  'js/i18n.js': 'sha256-DB2/2Dl9u+TKXDvLdD2EEAYa2TK/bhyHh5gDCi5Tqn4=',
   'js/input.js': 'sha256-kcOo5hOMCnhf0tcmUuMHtNhImvqIlFDBNaQh7IsYoaQ=',
   'js/install.js': 'sha256-tIqPWHV6A5ZB01xIZfzwgsTM5DBYOQ9pYZaV0I9clHs=',
   'js/match.js': 'sha256-P/Xpiy9pAwj+Eyln9zNvWgXjlEHLhPVVWfcPK97h3hk=',
   'js/offline.js': 'sha256-iKY69K1fD5boyH7EBrQSG+ZGSkhgea5zgjK67cTnDWc=',
   'js/play.js': 'sha256-P8JTFMbJF1W0HWotpRTGyC9aS4P92/zYtl+9qZJfbw4=',
-  'js/rules.js': 'sha256-Y9L2VnqCYO90Wq9qLiIE1qBqTqJP4tzPIYzP4Fp8yFo=',
+  'js/rules.js': 'sha256-10gv2rqZ+4rb/jDznxg7w8A1aPgc8fdck3jSoJHhjyY=',
   'js/shared.js': 'sha256-9wFcttXUIlItdSEUL2gbkwCMDwU8bf+POzY4jBe1gt0=',
   'js/sound.js': 'sha256-zghTkl+GmnkfuAooRTz2C602dxXc1aHuiauNH/dq904=',
   'js/storage.js': 'sha256-Bd7wR4sztTOtc8ECgPd1XwegzwrTCaf4pugVHgHoi2o=',

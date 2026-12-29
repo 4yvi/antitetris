@@ -5,18 +5,27 @@ import { N } from './shared.js';
 export const COLOURS = 7;
 export const MAX_BLASTS = 5;
 export const LINES_PER_LEVEL = 8;
-export const LINES_PER_BLAST = 10;
+
+// The first levels are even; after them every level is a little harder, up to a limit.
+const EVEN_LEVELS = 2;
+const AWKWARD_STEP = 0.05;
+const MAX_AWKWARD = 0.95;
+const LINES_PER_BLAST = 10;
+const MAX_LINES_PER_BLAST = 30;
 
 // [colour, rows of the shape]
-const SHAPES = [
+const EASY = [
   [0, '1111'],
   [1, '11/11'],
-  [2, '111/010'],
-  [3, '011/110'],
-  [4, '110/011'],
   [5, '100/111'],
   [6, '001/111'],
 ];
+const AWKWARD = [
+  [2, '111/010'],
+  [3, '011/110'],
+  [4, '110/011'],
+];
+const SHAPES = [...EASY, ...AWKWARD];
 // Shapes of version 1.0, dealt no more; a game saved with one of them still opens.
 const RETIRED = [
   [1, '110/111'],
@@ -77,8 +86,19 @@ export const newSeed = () => Math.floor(Math.random() * 4294967296);
 
 export const levelOf = (game) => 1 + Math.floor(game.lines / LINES_PER_LEVEL);
 
+const levelsAboveEven = (level) => Math.max(0, level - EVEN_LEVELS);
+
+/** How many of the dealt shapes are T, S or Z, from 0 to 1. On the even levels all seven are equally likely. */
+export const awkwardShare = (level) =>
+  Math.min(MAX_AWKWARD, AWKWARD.length / SHAPES.length + AWKWARD_STEP * levelsAboveEven(level));
+
+/** How many lines earn a blast. Grows by no more than one a level, so the bar of the next blast never goes back. */
+export const linesPerBlast = (level) =>
+  Math.min(MAX_LINES_PER_BLAST, LINES_PER_BLAST + levelsAboveEven(level));
+
 function deal(game) {
-  const [k, rows] = SHAPES[Math.floor(random(game) * SHAPES.length)];
+  const shapes = random(game) < awkwardShare(levelOf(game)) ? AWKWARD : EASY;
+  const [k, rows] = shapes[Math.floor(random(game) * shapes.length)];
   let piece = makePiece(k, parseCells(rows));
   for (let turns = Math.floor(random(game) * 4); turns > 0; turns--) piece = turn(piece);
   return piece;
@@ -145,12 +165,13 @@ export function placePiece(game, index, cells) {
   let gain = cells.length * 10;
   let newBlasts = 0;
   if (lines) {
+    const needed = linesPerBlast(levelOf(game)); // as promised before the move, even if it ends the level
     game.combo++;
     gain += 100 * lines * lines * game.combo;
     game.lines += lines;
     game.charge += lines;
-    while (game.charge >= LINES_PER_BLAST) {
-      game.charge -= LINES_PER_BLAST;
+    if (game.charge >= needed) {
+      game.charge -= needed;
       game.bombs = Math.min(MAX_BLASTS, game.bombs + 1);
       newBlasts++;
     }
@@ -190,7 +211,7 @@ export function restoreGame(saved) {
   if (!saved || typeof saved !== 'object') return null;
   const { grid, tray, score, lines, combo, bombs, charge, seed, nextId } = saved;
   if (![score, lines, combo].every((value) => isCount(value))) return null;
-  if (!isCount(bombs, MAX_BLASTS) || !isCount(charge, LINES_PER_BLAST - 1)) return null;
+  if (!isCount(bombs, MAX_BLASTS) || !isCount(charge, linesPerBlast(levelOf(saved)) - 1)) return null;
   if (!isCount(seed, 0xffffffff) || !isCount(nextId) || nextId < 1) return null;
   if (!Array.isArray(grid) || grid.length !== N) return null;
   if (!grid.every((row) => Array.isArray(row) && row.length === N)) return null;
