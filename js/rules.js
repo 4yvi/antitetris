@@ -1,6 +1,6 @@
 /* The rules of the game. No DOM, no clock: everything random comes from the seed stored in the game,
    so undoing a move and repeating it deals the same shape. */
-import { N, clamp } from './shared.js';
+import { N } from './shared.js';
 
 export const COLOURS = 7;
 export const MAX_BLASTS = 5;
@@ -8,7 +8,7 @@ export const LINES_PER_LEVEL = 8;
 export const LINES_PER_BLAST = 10;
 
 // [colour, rows of the shape]
-const FOUR = [
+const SHAPES = [
   [0, '1111'],
   [1, '11/11'],
   [2, '111/010'],
@@ -17,7 +17,8 @@ const FOUR = [
   [5, '100/111'],
   [6, '001/111'],
 ];
-const FIVE = [
+// Shapes of version 1.0, dealt no more; a game saved with one of them still opens.
+const RETIRED = [
   [1, '110/111'],
   [2, '101/111'],
   [3, '010/111/010'],
@@ -48,15 +49,20 @@ const turn = (piece) =>
 
 const pieceKey = (k, cells) => `${k}:${cells.join('/')}`;
 
-// Every shape in every rotation, to recognise a saved one.
-const KNOWN = new Map();
-for (const [k, rows] of [...FOUR, ...FIVE]) {
-  let piece = makePiece(k, parseCells(rows));
-  for (let i = 0; i < 4; i++) {
-    KNOWN.set(pieceKey(k, piece.cells), piece);
-    piece = turn(piece);
+/** Every shape of the list in every rotation, to recognise a saved one. */
+function rotations(shapes) {
+  const found = new Map();
+  for (const [k, rows] of shapes) {
+    let piece = makePiece(k, parseCells(rows));
+    for (let i = 0; i < 4; i++) {
+      found.set(pieceKey(k, piece.cells), piece);
+      piece = turn(piece);
+    }
   }
+  return found;
 }
+const KNOWN = rotations(SHAPES);
+const KNOWN_RETIRED = rotations(RETIRED);
 
 /** The next number in [0, 1); advances the seed (mulberry32). */
 function random(game) {
@@ -72,11 +78,18 @@ export const newSeed = () => Math.floor(Math.random() * 4294967296);
 export const levelOf = (game) => 1 + Math.floor(game.lines / LINES_PER_LEVEL);
 
 function deal(game) {
-  const five = random(game) < clamp((levelOf(game) - 1) * 0.12, 0, 0.95);
-  const source = five ? FIVE : FOUR;
-  const [k, rows] = source[Math.floor(random(game) * source.length)];
+  const [k, rows] = SHAPES[Math.floor(random(game) * SHAPES.length)];
   let piece = makePiece(k, parseCells(rows));
   for (let turns = Math.floor(random(game) * 4); turns > 0; turns--) piece = turn(piece);
+  return piece;
+}
+
+/** Tries a few times to deal something that fits. */
+function dealFitting(game) {
+  let piece;
+  let tries = 0;
+  do piece = deal(game);
+  while (++tries < 6 && !placements(game.grid, piece).length);
   return piece;
 }
 
@@ -148,12 +161,7 @@ export function placePiece(game, index, cells) {
   }
   game.score += gain;
 
-  // Try a few times to deal something that fits.
-  let next;
-  let tries = 0;
-  do next = deal(game);
-  while (++tries < 6 && !placements(game.grid, next).length);
-  game.tray[index] = next;
+  game.tray[index] = dealFitting(game);
 
   return { index, cells, lines, combo: game.combo, gain, newBlasts, inRows, inColumns };
 }
@@ -169,10 +177,12 @@ export function blastAt(game, row, column) {
 
 const isCount = (value, max = 1e9) => Number.isInteger(value) && value >= 0 && value <= max;
 
+/** The piece, 'retired' for a shape that is dealt no more, or null for anything else. */
 function restorePiece(saved) {
   if (!Array.isArray(saved?.cells) || saved.cells.length > 5) return null;
   if (!saved.cells.every((cell) => Array.isArray(cell) && cell.length === 2)) return null;
-  return KNOWN.get(pieceKey(saved.k, saved.cells)) ?? null;
+  const key = pieceKey(saved.k, saved.cells);
+  return KNOWN.get(key) ?? (KNOWN_RETIRED.has(key) ? 'retired' : null);
 }
 
 /** Checks a saved game completely. Returns a clean copy, or null if anything is off. */
@@ -190,7 +200,7 @@ export function restoreGame(saved) {
   if (!Array.isArray(tray) || tray.length !== 2) return null;
   const pieces = tray.map(restorePiece);
   if (pieces.includes(null)) return null;
-  return {
+  const game = {
     grid: grid.map((row) => row.map((cell) => cell && { k: cell.k, p: cell.p })),
     score,
     lines,
@@ -201,4 +211,6 @@ export function restoreGame(saved) {
     seed,
     nextId,
   };
+  game.tray = pieces.map((piece) => (piece === 'retired' ? dealFitting(game) : piece));
+  return game;
 }

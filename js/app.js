@@ -9,6 +9,7 @@ import { createBoard } from './board.js';
 import { attachInput } from './input.js';
 import { createSound } from './sound.js';
 import { createGallery } from './gallery.js';
+import { createBackdrop } from './backdrops/layer.js';
 import { createInstall, isStandalone } from './install.js';
 import { startOffline } from './offline.js';
 
@@ -31,8 +32,9 @@ let record = false; // the finished game set a new best
 const sound = createSound();
 const play = createPlay({ game: storage.loadGame() ?? undefined, best: saved.best, notify });
 const board = createBoard($('game'), play, (key, value) => words.t(key, value));
-const input = attachInput($('game'), { board, play, sound });
+const input = attachInput($('game'), { area: $('window'), board, play, sound });
 const install = createInstall(showInstall);
+const backdrop = createBackdrop($('backdrop'));
 const gallery = createGallery($('cards'), (id) => {
   const keyboard = usesKeyboard();
   show('game');
@@ -52,6 +54,7 @@ function notify(event, details) {
     sound.boom();
     sound.chime(2);
   } else if (event === 'stuck') {
+    input.cancel();
     board.showStuck();
   } else if (event === 'over') {
     record = details.record;
@@ -132,6 +135,7 @@ function showTheme() {
   board.setTheme(THEMES[theme]);
   sound.theme = THEMES[theme];
   gallery.select(theme);
+  backdrop.show(theme);
   showThemeName();
 }
 

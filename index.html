@@ -8,7 +8,7 @@
       name="description"
       content="Paint shapes on a 10 by 10 board, clear lines and set a record. 25 themes, no ads, works offline and installs on your phone."
     />
-    <meta name="theme-color" content="#17171f" />
+    <meta name="theme-color" content="#0a1a12" />
     <meta name="color-scheme" content="dark" />
 
     <link rel="manifest" href="manifest.webmanifest" />
@@ -31,10 +31,12 @@
     <meta name="twitter:card" content="summary_large_image" />
 
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="backdrops.css" />
     <script type="module" src="js/app.js"></script>
   </head>
   <body>
     <!-- The texts below are English defaults; js/i18n.js replaces every data-text and data-label. -->
+    <div id="backdrop" aria-hidden="true"></div>
     <main id="window" data-view="game">
       <header id="top">
         <div id="brand">
@@ -162,7 +164,9 @@
           <p data-text="ruleLines">
             Fill a row or a column and it clears. Clear several at once, or move after move, for more points.
           </p>
-          <p data-text="ruleBlast">A blast clears a 3×3 square. Every 10 lines earn you another.</p>
+          <p data-text="ruleBlast">
+            A blast clears a 3×3 square: slide the frame into place and let go. Every 10 lines earn you another.
+          </p>
         </div>
       </section>
 
@@ -180,7 +184,9 @@
         <p data-text="ruleLines">
           Fill a row or a column and it clears. Clear several at once, or move after move, for more points.
         </p>
-        <p data-text="ruleBlast">A blast clears a 3×3 square. Every 10 lines earn you another.</p>
+        <p data-text="ruleBlast">
+          A blast clears a 3×3 square: slide the frame into place and let go. Every 10 lines earn you another.
+        </p>
         <button class="button main" data-text="close">Close</button>
       </form>
     </dialog>

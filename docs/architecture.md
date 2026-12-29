@@ -1,6 +1,6 @@
 # Architecture
 
-A static page without a build step: `index.html`, `style.css` and ES modules that the browser loads as they are. GitHub Pages serves the root of `main`.
+A static page without a build step: `index.html`, `style.css`, `backdrops.css` and ES modules that the browser loads as they are. GitHub Pages serves the root of `main`.
 
 ## Modules
 
@@ -9,8 +9,10 @@ A static page without a build step: `index.html`, `style.css` and ES modules tha
 | `js/rules.js` | the rules: shapes, placing, lines, score, levels, blasts, dealing, checking a saved game; no DOM |
 | `js/play.js` | one visitor's play: the current game, undo, the best score, the armed blast; reports events through `notify` |
 | `js/board.js` | everything on the canvas: the board, the tray, the selection, the effects of a move |
-| `js/input.js` | gestures on the board: swipe, tap, drag |
+| `js/input.js` | gestures on the board: swipe, tap, drag, aiming a blast |
+| `js/match.js` | which shape a swipe was meant for; no DOM |
 | `js/themes/` | 25 themes; `sprite-theme.js` is the base for those described by a single cell |
+| `js/backdrops/`, `backdrops.css` | the living scene behind the window, one for each theme, and the colour of the window |
 | `js/gallery.js` | the *All themes* tab |
 | `js/sound.js` | sounds made with WebAudio, no files |
 | `js/i18n.js` | every text, in English and Russian |
@@ -22,11 +24,20 @@ A static page without a build step: `index.html`, `style.css` and ES modules tha
 
 ## A move
 
-1. `input.js` turns the pointer into cells and gives them to `play`.
-2. `play` asks `rules.js` whether they make one of the two shapes, places it and reports what has changed.
+1. `input.js` collects the path of the pointer. `match.js` compares it with every place where one of the two shapes fits: what counts is how far the path strays from the shape and how far it passes from the cells it missed. Between two places about as close, the one that leaves less of the path outside wins, so a finger that starts early or stops late does no harm. The closest place is shown while the finger moves, unless it is too far off or another one is practically as good; then only the cells passed so far are shown.
+2. On release that place goes to `play`, and if there is none, nothing is placed. `play` paints the shape through `rules.js` and reports what has changed.
 3. `app.js` passes that on: `board.js` starts the effects, `sound.js` plays, `storage.js` saves.
 
 The dealing of shapes comes from a seed kept in the game itself. So undoing a move and making it again brings the same next shape, and a reload cannot be used to draw another one.
+
+## The backdrop
+
+`#backdrop` lies under the window and holds the scene of the current theme. A scene is drawn when its theme is first chosen, as text without the DOM: one still picture and the parts that move over it, `kit.js` has the tools for both. `layer.js` puts it on the page and fades it in over the previous one, which is then removed. All random choices come from the seed of the scene, so it always looks the same.
+
+- The window is opaque: nothing of the scene shows through while playing.
+- Only `transform` and `opacity` are animated. With reduced motion the scene stands still; in a hidden tab the browser pauses it by itself.
+- A scene is 4:3 and covers the screen, so a part of it is cut off. `pin-left`, `pin-right`, `pin-top` and `pin-bottom` keep a figure at its edge of the screen, `ground` keeps the bottom of a landscape in view.
+- On a phone the window covers everything. There no scene is made, and the window only takes the colour of the theme. The condition is `COVERED` in `layer.js`, the same as in `style.css`.
 
 ## What is stored
 
@@ -51,4 +62,5 @@ Add it to `SHELL` in `sw.js` as `'path': ''` and run `node scripts/stamp.mjs`.
 
 1. Describe it in a file of `js/themes/` and add it to `js/themes/index.js`.
 2. Add its name and line to both languages in `js/i18n.js`.
-3. Run `node --test` and `node scripts/stamp.mjs`.
+3. Draw its scene and choose the colour of its window in the file of the same name in `js/backdrops/`, and add it to `js/backdrops/index.js`.
+4. Run `node --test` and `node scripts/stamp.mjs`.

@@ -11,7 +11,7 @@ export function createPlay({ game = createGame(), best = 0, notify = () => {} } 
     game,
     best,
     moves: [[], []], // where each tray piece fits
-    armed: false, // the next tap on the board is a blast
+    armed: false, // the next touch of the board aims a blast
     over: false,
     get canUndo() {
       return history.length > 0;

@@ -30,7 +30,7 @@ const en = {
     'Paint either of the two shapes: swipe across the cells, tap them one by one, or drag the shape up.',
   ruleLines:
     'Fill a row or a column and it clears. Clear several at once, or move after move, for more points.',
-  ruleBlast: 'A blast clears a 3×3 square. Every 10 lines earn you another.',
+  ruleBlast: 'A blast clears a 3×3 square: slide the frame into place and let go. Every 10 lines earn you another.',
   noMoves: 'No moves left',
   newRecord: 'That’s a new best!',
   bestWas: 'Best: {n}',
@@ -99,7 +99,7 @@ const ru = {
   rulePaint:
     'Закрасьте одну из двух фигур: проведите по клеткам, нажмите их по одной или перетащите фигуру снизу.',
   ruleLines: 'Полный ряд или столбец исчезает. Несколько сразу или ход за ходом дают больше очков.',
-  ruleBlast: 'Взрыв убирает квадрат 3×3. Новый даётся за каждые 10 линий.',
+  ruleBlast: 'Взрыв убирает квадрат 3×3: наведите рамку движением и отпустите. Новый даётся за каждые 10 линий.',
   noMoves: 'Ходов больше нет',
   newRecord: 'Это новый рекорд',
   bestWas: 'Рекорд: {n}',

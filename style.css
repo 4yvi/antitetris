@@ -1,4 +1,5 @@
 :root {
+  --tint: #0a1a12; /* the window; js/backdrops/ sets it for every theme */
   --panel: #080a0c;
   --accent: #6bd6e6;
   --on-accent: #04161a;
@@ -34,14 +35,7 @@ body {
     Inter,
     system-ui,
     sans-serif;
-  background:
-    radial-gradient(circle at 34% -8%, #e9dcec 0 17vmin, #0000 17.2vmin),
-    radial-gradient(circle at 84% -12%, #5bb8d6 0 27vmin, #0000 27.2vmin),
-    radial-gradient(circle at -3% 40%, #ecc158 0 25vmin, #0000 25.2vmin),
-    radial-gradient(circle at 102% 52%, #5f74e0 0 28vmin, #0000 28.2vmin),
-    radial-gradient(circle at 26% 106%, #cf4760 0 26vmin, #0000 26.2vmin),
-    radial-gradient(circle at 78% 104%, #c97a4d 0 24vmin, #0000 24.2vmin),
-    linear-gradient(110deg, #d9739a, #8d5bb0 45%, #5a58c4 65%, #4f86bd) #8d5bb0;
+  background: var(--tint);
   -webkit-tap-highlight-color: transparent;
   -webkit-touch-callout: none;
   -webkit-user-select: none;
@@ -95,7 +89,8 @@ small {
   gap: 0;
   padding: 0 var(--gap) var(--gap);
   border-radius: 22px;
-  background: #17171fa3;
+  background: var(--tint); /* never translucent: the backdrop must not show through */
+  transition: background-color 0.6s;
   box-shadow:
     0 0 0 1px #ffffff30 inset,
     0 0 0 1px #0008,
@@ -771,6 +766,7 @@ dialog .button {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  #window,
   .bar i {
     transition: none;
   }

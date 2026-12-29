@@ -15,15 +15,14 @@ A puzzle for the browser where nothing falls: you choose one of two shapes and p
 
 ## How to play
 
-- **Paint** either of the two shapes: swipe across the cells, tap them one by one, or drag the shape up from below. Shapes do not rotate.
+- **Paint** either of the two shapes: swipe across the cells, tap them one by one, or drag the shape up from below. A swipe need not be exact: the game shows the shape it sees and places it when you let go. Shapes do not rotate.
 - **Clear lines**: a full row or column goes away. Several at once, or move after move, bring more points.
-- **Blast** a 3×3 square when you are stuck. You start with one and earn another for every 10 lines.
+- **Blast** a 3×3 square when you are stuck: slide the frame into place and let go; let go outside the board to change your mind. You start with one and earn another for every 10 lines.
 - **Undo** takes back a move.
-- The higher the level, the more often shapes of five cells come.
 
 ## Features
 
-- **25 themes**, each drawn in code with its own shapes, movement, effects and sounds: falling symbols, long cats that watch your finger, planets, lava, fish, sushi, stained glass, a growing city.
+- **25 themes**, each drawn in code with its own shapes, movement, effects and sounds: falling symbols, long cats that watch your finger, planets, lava, fish, sushi, stained glass, a growing city. On a tablet or a computer a living scene of the theme surrounds the window.
 - **Installs on a phone** and opens full screen, without the browser around it.
 - **Works offline** after the first visit.
 - **Remembers** your best score, theme, language, sound and the unfinished game.

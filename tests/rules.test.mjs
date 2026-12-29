@@ -102,3 +102,28 @@ test('a damaged saved game is thrown away', () => {
   }
   for (const junk of [null, 5, 'text', [], {}]) assert.equal(restoreGame(junk), null);
 });
+
+test('only the seven shapes of four cells are dealt, about equally often, at any level', () => {
+  const game = createGame(11);
+  game.lines = 200;
+  const dealt = Array(7).fill(0);
+  for (let i = 0; i < 1400; i++) {
+    game.grid = createGame(1).grid;
+    placePiece(game, 0, placements(game.grid, game.tray[0])[0]);
+    assert.equal(game.tray[0].cells.length, 4);
+    dealt[game.tray[0].k]++;
+  }
+  assert.ok(Math.min(...dealt) > 150 && Math.max(...dealt) < 250, dealt.join());
+});
+
+test('a game saved with a shape of five cells goes on with another one instead', () => {
+  const game = almostFull();
+  game.score = 777;
+  game.tray[1] = makePiece(3, parseCells('010/111/010'));
+  const restored = restoreGame(copy(game));
+  assert.equal(restored.score, 777);
+  assert.deepEqual(restored.grid, game.grid);
+  assert.deepEqual(restored.tray[0], line);
+  assert.equal(restored.tray[1].cells.length, 4);
+  assert.deepEqual(restoreGame(copy(game)), restored); // a reload cannot be used to draw another one
+});

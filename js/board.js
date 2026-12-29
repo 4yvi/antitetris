@@ -35,6 +35,7 @@ export function createBoard(canvas, play, translate) {
     pointer: { x: 180, y: 180 },
     selection: [], // cell indices being painted
     drag: null, // { index, id, x, y, from, moving }
+    aim: -1, // the cell in the middle of the blast frame, -1 while the finger is off the board
 
     get cell() {
       return cell;
@@ -65,16 +66,8 @@ export function createBoard(canvas, play, translate) {
 
     // --- where a point is
 
-    /** The cell under a point or -1; `margin` ignores a strip along the cell's edges. */
-    cellAt(point, margin = 0) {
-      const c = Math.floor(point.x / cell);
-      const r = Math.floor(point.y / cell);
-      if (c < 0 || r < 0 || c >= N || r >= N) return -1;
-      const x = point.x / cell - c;
-      const y = point.y / cell - r;
-      return Math.min(x, y) < margin || Math.max(x, y) > 1 - margin ? -1 : r * N + c;
-    },
-    isTray: (point) => point.y >= trayTop - 6,
+    // A little below its real edge: a swipe along the last row may start there.
+    isTray: (point) => point.y >= trayTop + cell * 0.15,
     traySlot: (point) => (point.x < width / 2 ? 0 : 1),
 
     /** The free cells under the dragged piece, or null. The piece floats above the finger. */
@@ -240,13 +233,24 @@ export function createBoard(canvas, play, translate) {
   }
 
   function drawBlastTarget() {
-    const i = play.armed ? board.cellAt(board.pointer) : -1;
-    if (i < 0) return;
-    g.strokeStyle = board.theme.acc;
+    const { aim } = board;
+    if (!play.armed || play.over || aim < 0 || board.drag?.moving) return;
+    const [r, c] = [Math.floor(aim / N), aim % N];
+    const x = Math.max(0, c - 1) * cell;
+    const y = Math.max(0, r - 1) * cell;
+    const w = Math.min(N, c + 2) * cell - x;
+    const h = Math.min(N, r + 2) * cell - y;
+    // White on black shows on any theme.
+    g.fillStyle = '#ffffff38';
+    g.fillRect(x, y, w, h);
+    g.strokeStyle = '#080a0c';
+    g.lineWidth = 7;
+    g.strokeRect(x + 3.5, y + 3.5, w - 7, h - 7);
+    g.strokeStyle = '#fff';
     g.lineWidth = 3;
-    g.setLineDash([7, 5]);
+    g.setLineDash([8, 5]);
     g.lineDashOffset = -now / 40;
-    g.strokeRect(((i % N) - 1) * cell, (Math.floor(i / N) - 1) * cell, 3 * cell, 3 * cell);
+    g.strokeRect(x + 3.5, y + 3.5, w - 7, h - 7);
     g.setLineDash([]);
   }
 

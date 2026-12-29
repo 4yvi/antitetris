@@ -1,0 +1,445 @@
+/* The living scenes behind the window; js/backdrops/ draws them.
+   Only transform and opacity move, so the browser does it without repainting. */
+
+#backdrop {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  contain: strict;
+  pointer-events: none;
+}
+
+/* 4:3 and never smaller than the screen; inside it 100cqw and 100cqh are its own size. */
+.scene {
+  --crop-x: max(0px, 66.67vh - 50vw); /* how much is cut off at each side */
+  --crop-y: max(0px, 37.5vw - 50vh);
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100vw, 133.34vh);
+  aspect-ratio: 4 / 3;
+  translate: -50% -50%;
+  container-type: size;
+  animation: appear 0.6s;
+}
+
+.scene.ground {
+  top: auto;
+  bottom: 0;
+  translate: -50% 0;
+}
+
+.scene img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+}
+
+.sprite {
+  position: absolute;
+  overflow: visible;
+  animation: linear infinite;
+}
+
+.pin-left {
+  margin-left: var(--crop-x);
+}
+
+.pin-right {
+  margin-left: calc(-1 * var(--crop-x));
+}
+
+.pin-top {
+  margin-top: var(--crop-y);
+}
+
+.pin-bottom {
+  margin-top: calc(-1 * var(--crop-y));
+}
+
+/* ---------- movements ---------- */
+
+.fall {
+  animation-name: fall;
+}
+
+.fall-turn {
+  animation-name: fall-turn;
+}
+
+.fall-drift {
+  animation-name: fall-drift;
+}
+
+.rise {
+  animation-name: rise;
+}
+
+.rise-drift {
+  animation-name: rise-drift;
+}
+
+.spin {
+  animation-name: spin;
+}
+
+.roll {
+  animation-name: roll;
+}
+
+.fly {
+  animation-name: fly;
+}
+
+.comet {
+  animation-name: comet;
+}
+
+.back {
+  animation-direction: reverse;
+}
+
+.bob,
+.squish,
+.peek,
+.sway,
+.beam,
+.wander,
+.glow {
+  animation-timing-function: ease-in-out;
+}
+
+.bob {
+  animation-name: bob;
+}
+
+.squish {
+  animation-name: squish;
+  transform-origin: 50% 100%;
+}
+
+.peek {
+  animation-name: peek;
+}
+
+.sway {
+  animation-name: sway;
+  transform-origin: 50% 100%;
+}
+
+.beam {
+  animation-name: beam;
+}
+
+.wander {
+  animation-name: wander;
+}
+
+.glow {
+  animation-name: glow;
+}
+
+.run {
+  animation-name: run;
+  animation-timing-function: ease-in;
+}
+
+.mirrored {
+  scale: -1 1;
+}
+
+.drip {
+  animation-name: drip;
+  animation-timing-function: ease-in;
+}
+
+.flicker {
+  animation-name: flicker;
+}
+
+.window-light {
+  animation-name: window-light;
+  animation-timing-function: step-end;
+}
+
+/* Parts inside a sprite. */
+
+.blink {
+  animation: blink 6s infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.flash {
+  animation: glow 1.2s infinite;
+}
+
+.flap {
+  animation: flap 0.5s ease-in-out infinite alternate;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fall {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(100cqh);
+  }
+}
+
+@keyframes fall-turn {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(100cqh) rotate(360deg);
+  }
+}
+
+@keyframes fall-drift {
+  0% {
+    transform: translate(0, -100%);
+  }
+  25% {
+    transform: translate(5cqw, 22cqh) rotate(70deg);
+  }
+  50% {
+    transform: translate(-1cqw, 48cqh) rotate(20deg);
+  }
+  75% {
+    transform: translate(4cqw, 74cqh) rotate(110deg);
+  }
+  100% {
+    transform: translate(0, 100cqh) rotate(60deg);
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(100cqh);
+  }
+  to {
+    transform: translateY(-100%);
+  }
+}
+
+@keyframes rise-drift {
+  0% {
+    transform: translate(0, 100cqh);
+  }
+  25% {
+    transform: translate(2cqw, 74cqh) rotate(12deg);
+  }
+  50% {
+    transform: translate(-1cqw, 48cqh) rotate(-8deg);
+  }
+  75% {
+    transform: translate(2cqw, 22cqh) rotate(10deg);
+  }
+  100% {
+    transform: translate(0, -100%);
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes roll {
+  from {
+    transform: translateX(0) rotate(0);
+  }
+  to {
+    transform: translateX(115cqw) rotate(1500deg);
+  }
+}
+
+@keyframes fly {
+  0% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(30cqw, 3cqh);
+  }
+  50% {
+    transform: translate(58cqw, -2cqh);
+  }
+  75% {
+    transform: translate(86cqw, 3cqh);
+  }
+  100% {
+    transform: translate(118cqw, 0);
+  }
+}
+
+@keyframes comet {
+  0%,
+  72% {
+    transform: translate(-45cqw, -10cqh) rotate(24deg);
+    opacity: 0;
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(90cqw, 72cqh) rotate(24deg);
+    opacity: 1;
+  }
+}
+
+@keyframes bob {
+  50% {
+    transform: translateY(-14%);
+  }
+}
+
+@keyframes squish {
+  50% {
+    transform: scale(1.05, 0.93);
+  }
+}
+
+@keyframes peek {
+  0%,
+  40%,
+  100% {
+    transform: none;
+  }
+  55%,
+  75% {
+    transform: translateY(38%);
+  }
+}
+
+@keyframes sway {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+
+@keyframes beam {
+  0%,
+  100% {
+    transform: translateX(-75%);
+  }
+  50% {
+    transform: translateX(75%);
+  }
+}
+
+@keyframes wander {
+  0%,
+  100% {
+    transform: none;
+  }
+  33% {
+    transform: translate(16%, 11%);
+  }
+  66% {
+    transform: translate(-9%, 15%) scale(1.12);
+  }
+}
+
+@keyframes glow {
+  0%,
+  100% {
+    opacity: 0.12;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* --to is how far along the wire, in widths of the light. */
+@keyframes run {
+  0% {
+    transform: none;
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  85% {
+    transform: translateX(var(--to));
+    opacity: 1;
+  }
+  90%,
+  100% {
+    transform: translateX(var(--to));
+    opacity: 0;
+  }
+}
+
+@keyframes drip {
+  0% {
+    transform: scale(0);
+  }
+  35% {
+    transform: scale(1);
+  }
+  100% {
+    transform: translateY(80cqh);
+  }
+}
+
+@keyframes flicker {
+  0%,
+  41%,
+  45%,
+  49%,
+  100% {
+    opacity: 1;
+  }
+  43%,
+  47% {
+    opacity: 0.25;
+  }
+}
+
+@keyframes window-light {
+  0% {
+    opacity: 1;
+  }
+  55% {
+    opacity: 0.08;
+  }
+}
+
+@keyframes blink {
+  0%,
+  94%,
+  100% {
+    transform: none;
+  }
+  97% {
+    transform: scaleY(0.08);
+  }
+}
+
+@keyframes flap {
+  to {
+    transform: scaleX(0.35);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene {
+    animation: none;
+  }
+
+  .scene * {
+    animation-play-state: paused !important;
+  }
+}

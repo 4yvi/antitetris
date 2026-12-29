@@ -4,6 +4,23 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-29
+
+### Added
+
+- A living scene behind the window for each of the 25 themes, instead of the same circles for all. It stands still if the system asks for less motion.
+
+### Changed
+
+- The window is opaque and takes the colour of the theme, on a phone too.
+- Only the seven classic shapes of four cells are dealt. In an unfinished game, a shape of five cells still waiting to be placed is replaced; the board and the score stay.
+- A swipe forgives cut corners, touched neighbours and slips over the edge: the game shows the shape it sees and places it when you let go.
+- The frame of a blast appears at once, follows the finger and stands out on every theme. The blast goes off on release; letting go outside the board keeps it.
+
+### Fixed
+
+- On a touch screen a blast went off at the first touch, before it could be aimed.
+
 ## [1.0.0] - 2026-12-29
 
 ### Added
